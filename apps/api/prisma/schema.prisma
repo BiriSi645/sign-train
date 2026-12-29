@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SignLanguage {
+  id       String  @id @default(uuid()) @db.Uuid
+  code     String  @unique @db.VarChar(16)
+  name     String  @db.VarChar(120)
+  isActive Boolean @default(true)
+  courses  Course[]
+
+  @@index([isActive])
+}
+
+model Course {
+  id          String       @id @default(uuid()) @db.Uuid
+  languageId  String       @db.Uuid
+  language    SignLanguage @relation(fields: [languageId], references: [id])
+  slug        String
+  title       String
+  description String?
+  modules     Module[]
+
+  @@unique([languageId, slug])
+}
+
+model Module {
+  id       String   @id @default(uuid()) @db.Uuid
+  courseId String   @db.Uuid
+  course   Course   @relation(fields: [courseId], references: [id])
+  title    String
+  position Int
+  lessons  Lesson[]
+
+  @@unique([courseId, position])
+}
+
+model Lesson {
+  id                 String  @id @default(uuid()) @db.Uuid
+  moduleId           String  @db.Uuid
+  module             Module  @relation(fields: [moduleId], references: [id])
+  title              String
+  description        String?
+  position           Int
+  resourceName       String?
+  resourceUrl        String?
+  resourceSearchTerm String?
+
+  @@unique([moduleId, position])
+}
